@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f5">
+    <meta name="description" content="An explainable research dashboard for the NIFTY LargeMidcap 250.">
+    <title>Marketfield — NSE stock research</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="Marketfield home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="brand-name">marketfield<span>.</span></span>
+        </a>
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="navigation" aria-label="Main navigation">
+          <a class="nav-item active" href="#overview"><span class="nav-icon">⌂</span>Overview</a>
+          <a class="nav-item" href="#screen"><span class="nav-icon">▤</span>Stock screener</a>
+          <a class="nav-item" href="#watchlist"><span class="nav-icon">♡</span>Watchlist <span class="nav-count" id="watchlist-count">0</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sidebar-note">
+            <span class="note-icon">i</span>
+            <div><strong>Research, not advice</strong><p>Signals are educational research tools, not personalized recommendations.</p></div>
+          </div>
+          <div class="profile">
+            <div class="profile-avatar">IN</div>
+            <div><strong>India markets</strong><span>NSE · INR</span></div>
+            <span class="profile-more">···</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb">Markets <span>/</span> <strong>NSE research</strong></div>
+          <div class="topbar-actions">
+            <span class="market-status"><span class="status-dot"></span><span id="market-status">NSE hours · 9:15–15:30 IST</span></span>
+            <button class="icon-button" id="refresh-button" aria-label="Refresh market data" title="Refresh data"><span class="refresh-icon">↻</span></button>
+            <div class="date-display" id="today-date"></div>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <section class="welcome-row" id="overview">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span>YOUR MARKET OVERVIEW</div>
+              <h1>Find your next <span>informed</span> move.</h1>
+              <p class="welcome-subtitle">A clearer view of India's market leaders. Research the numbers, understand the risk, decide for yourself.</p>
+            </div>
+            <button class="primary-button" id="explore-button"><span>Explore the screener</span><span class="arrow">↗</span></button>
+          </section>
+
+          <section class="market-strip" aria-label="Market data status">
+            <div class="market-strip-icon">◷</div>
+            <div class="market-strip-copy"><strong>Market snapshot</strong><span id="snapshot-note">Loading the latest available market data…</span></div>
+            <div class="market-strip-divider"></div>
+            <div class="market-strip-copy market-strip-right"><span>Data status</span><strong id="data-status">Connecting to providers</strong></div>
+            <span class="data-pill"><span class="status-dot"></span>Indicative</span>
+          </section>
+
+          <section class="section-block" id="screen">
+            <div class="section-heading">
+              <div><div class="eyebrow">THE BIG PICTURE</div><h2>Research universe</h2><p class="section-description">A structured look across the NIFTY LargeMidcap 250 constituents.</p></div>
+              <button class="text-button" id="view-all-button">View all companies <span>→</span></button>
+            </div>
+            <div class="stat-grid">
+              <article class="stat-card">
+                <div class="stat-top"><span>Companies tracked</span><span class="stat-icon mint">▦</span></div>
+                <div class="stat-value" id="companies-count">—</div>
+                <div class="stat-foot"><span class="neutral-chip">NIFTY LargeMidcap 250</span></div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span>Positive 3-month trend</span><span class="stat-icon blue">↗</span></div>
+                <div class="stat-value" id="positive-trends">—</div>
+                <div class="stat-foot"><span class="neutral-chip">Among available price histories</span></div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span>Financial history available</span><span class="stat-icon violet">▤</span></div>
+                <div class="stat-value" id="fundamental-coverage">—</div>
+                <div class="stat-foot"><span class="neutral-chip">Latest annual metrics from provider</span></div>
+              </article>
+              <article class="stat-card stat-card-highlight">
+                <div class="stat-top"><span>Last updated</span><span class="stat-icon dark">◷</span></div>
+                <div class="stat-value stat-time" id="last-updated">—</div>
+                <div class="stat-foot"><span class="neutral-chip" id="failed-count">Waiting for data</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="section-block">
+            <div class="section-heading recommendation-heading">
+              <div><div class="eyebrow">SIGNALS, NOT ANSWERS</div><h2 id="recommendation-title">Worth a closer look</h2><p class="section-description" id="recommendation-description">Historical indicators for research—not a prediction, recommendation, or expected return.</p></div>
+              <div class="horizon-switch" role="group" aria-label="Choose analysis horizon">
+                <button class="horizon-button selected" data-horizon="short">Short term <span>1–3 mo</span></button>
+                <button class="horizon-button" data-horizon="long">Longer term <span>3–5 yr</span></button>
+                <button class="horizon-button" data-horizon="resilience">Fundamentals + dip <span>research</span></button>
+              </div>
+            </div>
+            <details class="score-method">
+              <summary>How are these signals calculated?</summary>
+              <p><strong>Short term:</strong> 1- and 3-month price changes, position against the 50-day average, and a high-volatility penalty. <strong>Longer term:</strong> comparable annual income growth, latest free cash flow, reported debt/equity, and position against the 200-day average. <strong>Fundamentals + dip:</strong> a separate watchlist requires a fundamental score of at least 65 with 3+ reported factors, plus a 3-month decline of at least 8%, a price at least 10% below its 200-day average, or a price within 10% of its 52-week low. It identifies research candidates—not undervaluation, temporary bad news, or expected rebounds. The exact factors and point contributions are available inside each company.</p>
+            </details>
+            <div class="table-wrap">
+              <table class="stock-table">
+                <thead><tr><th>COMPANY</th><th>PRICE (INR)</th><th>1M CHANGE</th><th>3M CHANGE</th><th>RESEARCH SIGNAL</th><th>RISK CHECK</th><th></th></tr></thead>
+                <tbody id="top-stocks"><tr><td colspan="7" class="loading-cell"><span class="loader"></span>Fetching prices and annual financial history. The first load may take a little while.</td></tr></tbody>
+              </table>
+              <div class="table-footer"><span id="table-summary">Loading index constituents…</span><button class="text-button" id="show-more">Show all available <span>→</span></button></div>
+            </div>
+          </section>
+
+          <section class="section-block screener-section">
+            <div class="section-heading">
+              <div><div class="eyebrow">FIND A COMPANY</div><h2>Explore the index</h2><p class="section-description">Search by company, symbol, or sector to see the underlying metrics.</p></div>
+              <div class="search-wrap"><span class="search-icon">⌕</span><input id="search-input" type="search" placeholder="Search companies..." autocomplete="off"><kbd>⌘ K</kbd></div>
+            </div>
+            <div class="filter-row">
+              <button class="filter-chip active" data-filter="all">All companies</button>
+              <button class="filter-chip" data-filter="positive">Positive 3M trend</button>
+              <button class="filter-chip" data-filter="higher-confidence">Higher confidence</button>
+              <button class="filter-chip" data-filter="resilience">Fundamentals + price dip</button>
+              <label class="sector-select"><span>Sector</span><select id="sector-select"><option value="all">All sectors</option></select></label>
+            </div>
+            <div class="table-wrap">
+              <table class="stock-table all-stock-table">
+                <thead><tr><th>COMPANY</th><th>SECTOR</th><th>PRICE (INR)</th><th>1M CHANGE</th><th>3M CHANGE</th><th>SHORT SIGNAL</th><th>LONG SIGNAL</th><th></th></tr></thead>
+                <tbody id="all-stocks"><tr><td colspan="8" class="loading-cell"><span class="loader"></span>Preparing the company list…</td></tr></tbody>
+              </table>
+              <div class="table-footer"><span id="all-summary"></span><button class="text-button" id="all-show-more">Load more <span>→</span></button></div>
+            </div>
+          </section>
+
+          <section class="disclaimer">
+            <div class="disclaimer-mark">i</div><div><strong>Use this dashboard as a starting point for your own research.</strong><p>Scores summarize selected historical price and annual financial indicators. They do not predict returns, account for your circumstances, or guarantee future performance. Public free feeds may be delayed, incomplete, rate-limited, or subject to provider terms. Confirm current figures with official exchange filings before making a decision.</p></div>
+          </section>
+          <footer class="footer"><span>Marketfield <span class="footer-dot">·</span> Built for thoughtful research</span><span>Not investment advice <span class="footer-dot">·</span> NSE market data via public feeds</span></footer>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="company-dialog" id="company-dialog">
+      <div class="dialog-header">
+        <div class="dialog-company"><div class="company-avatar" id="dialog-avatar">—</div><div><span class="dialog-kicker">COMPANY RESEARCH</span><h2 id="dialog-name">Company</h2><span class="dialog-symbol" id="dialog-symbol"></span></div></div>
+        <button class="icon-button close-dialog" id="close-dialog" aria-label="Close company details">×</button>
+      </div>
+      <div class="dialog-body" id="dialog-body"></div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
