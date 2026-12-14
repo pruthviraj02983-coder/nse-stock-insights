@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyzeStock, rankStocks } from "./src/analysis.mjs";
+import { fetchJson } from "./src/data-fetch.mjs";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PORT = Number(process.env.PORT) || 4173;
@@ -19,7 +20,7 @@ const FINANCIAL_TYPES = [
   "annualFreeCashFlow",
 ].join(",");
 const CACHE_MS = 15 * 60 * 1000;
-const MAX_CONCURRENCY = 8;
+const MAX_CONCURRENCY = 2;
 
 let universeCache;
 let screenCache;
@@ -64,18 +65,6 @@ function csvRows(csv) {
     if (row.some(Boolean)) rows.push(row);
   }
   return rows;
-}
-
-async function fetchJson(url) {
-  const response = await fetch(url, {
-    headers: {
-      "User-Agent": "NSEStockInsights/1.0 (local educational dashboard)",
-      Accept: "application/json",
-    },
-    signal: AbortSignal.timeout(12000),
-  });
-  if (!response.ok) throw new Error(`Data provider returned HTTP ${response.status}`);
-  return response.json();
 }
 
 async function getUniverse() {

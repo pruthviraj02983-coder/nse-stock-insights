@@ -180,11 +180,17 @@ function renderTopTable() {
     .slice(0, state.topLimit);
 
   if (!ranked.length) {
-    const emptyMessage = isResilience
+    const noAvailableQuotes = state.stocks.length > 0 && state.stocks.every((stock) => !stock.available);
+    const providerError = state.stocks.find((stock) => !stock.available && stock.error)?.error;
+    const emptyMessage = noAvailableQuotes
+      ? `No price data is available (${providerError || "provider unavailable"}). No candidates can be scored without prices.`
+      : isResilience
       ? "No companies currently meet every fundamentals-plus-price-weakness rule. This can change as new prices and annual filings arrive."
       : "No companies currently have enough data for this score.";
     elements.topStocks.innerHTML = `<tr><td colspan="7" class="loading-cell">${state.stocks.length ? emptyMessage : "No screen data is loaded yet."}</td></tr>`;
-    elements.tableSummary.textContent = state.stocks.length
+    elements.tableSummary.textContent = noAvailableQuotes
+      ? `Provider unavailable · ${providerError || "price data not available"}`
+      : state.stocks.length
       ? isResilience ? "Zero current matches · missing data is not positive evidence" : "Waiting for sufficient provider data"
       : "Waiting for data";
     document.querySelector("#show-more").hidden = true;
@@ -224,20 +230,22 @@ function renderTopTable() {
 
 function filteredStocks() {
   return state.stocks.filter((stock) => {
-    if (!stock.available) return false;
     const query = state.search.toLowerCase();
     const matchesSearch = !query
       || stock.company.name.toLowerCase().includes(query)
       || stock.company.symbol.toLowerCase().includes(query)
       || stock.company.industry.toLowerCase().includes(query);
+    const matchesSector = state.sector === "all" || stock.company.industry === state.sector;
+    if (!matchesSearch || !matchesSector) return false;
+    if (!stock.available) return !state.watchlistOnly && state.filter === "all";
+
     const matchesFilter = state.watchlistOnly
       ? state.favourites.has(stock.company.symbol)
         : state.filter === "all"
           || (state.filter === "positive" && stock.metrics.change3m > 0)
           || (state.filter === "higher-confidence" && stock.confidence === "Higher")
           || (state.filter === "resilience" && stock.resilienceWatch?.eligible);
-    const matchesSector = state.sector === "all" || stock.company.industry === state.sector;
-    return matchesSearch && matchesFilter && matchesSector;
+    return matchesFilter;
   });
 }
 
@@ -246,7 +254,16 @@ function renderAllTable() {
   const visible = stocks.slice(0, state.allLimit);
 
   elements.allStocks.innerHTML = visible.length
-    ? visible.map((stock) => `<tr class="stock-row" data-symbol="${escapeHtml(stock.company.symbol)}">
+    ? visible.map((stock) => {
+      if (!stock.available) {
+        return `<tr class="unavailable-stock-row">
+          <td><div class="company-cell"><div class="company-avatar">${escapeHtml(stock.company.symbol.slice(0, 2))}</div><div class="company-name-wrap"><strong>${escapeHtml(stock.company.name)}</strong><span>${escapeHtml(stock.company.symbol)}</span></div></div></td>
+          <td><span class="sector-tag">${escapeHtml(stock.company.industry)}</span></td>
+          <td colspan="5" class="unavailable-stock-data">Price data unavailable</td>
+          <td></td>
+        </tr>`;
+      }
+      return `<tr class="stock-row" data-symbol="${escapeHtml(stock.company.symbol)}">
         <td><div class="company-cell"><div class="company-avatar">${escapeHtml(stock.company.symbol.slice(0, 2))}</div><div class="company-name-wrap"><strong>${escapeHtml(stock.company.name)}</strong><span>${escapeHtml(stock.company.symbol)}</span></div></div></td>
         <td><span class="sector-tag">${escapeHtml(stock.company.industry)}</span></td>
         <td class="price-cell">${formatPrice(stock.metrics.currentPrice)}</td>
@@ -255,10 +272,12 @@ function renderAllTable() {
         <td>${scoreMarkup(stock.shortTermScore)}</td>
         <td>${scoreMarkup(stock.longTermScore)}</td>
         <td><button class="row-arrow" data-open="${escapeHtml(stock.company.symbol)}" aria-label="View ${escapeHtml(stock.company.name)} details">↗</button></td>
-      </tr>`).join("")
+      </tr>`;
+    }).join("")
     : '<tr><td colspan="8" class="loading-cell">No companies match these filters.</td></tr>';
 
-  elements.allSummary.textContent = `Showing ${visible.length} of ${stocks.length} available companies`;
+  const availableCount = stocks.filter((stock) => stock.available).length;
+  elements.allSummary.textContent = `Showing ${visible.length} of ${stocks.length} constituents · ${availableCount} with price data`;
   document.querySelector("#all-show-more").hidden = visible.length >= stocks.length;
 }
 
@@ -273,6 +292,7 @@ function updateWatchlist() {
 
 function renderOverview(data) {
   const available = state.stocks.filter((stock) => stock.available);
+  const providerError = state.stocks.find((stock) => !stock.available && stock.error)?.error;
   const positive = available.filter((stock) => stock.metrics.change3m > 0).length;
   const withFundamentals = available.filter((stock) => stock.fundamentalsAvailable).length;
   elements.companiesCount.textContent = String(data.universe.count);
@@ -280,9 +300,11 @@ function renderOverview(data) {
   elements.fundamentalCoverage.textContent = available.length ? `${Math.round((withFundamentals / available.length) * 100)}%` : "—";
   elements.lastUpdated.textContent = dateTime(data.lastUpdated);
   elements.failedCount.textContent = data.universe.failedCount
-    ? `${data.universe.failedCount} quotes unavailable`
+    ? `${data.universe.failedCount} quotes unavailable${!available.length && providerError ? ` · ${providerError}` : ""}`
     : `${data.universe.availableCount} quotes available`;
-  elements.dataStatus.textContent = data.universe.fundamentalsFailedCount
+  elements.dataStatus.textContent = !available.length && providerError
+    ? `Provider unavailable · ${providerError}`
+    : data.universe.fundamentalsFailedCount
     ? `${data.universe.availableCount}/${data.universe.count} prices · ${data.universe.fundamentalsFailedCount} financial feed errors`
     : `${data.universe.availableCount}/${data.universe.count} prices · indicative`;
   elements.snapshotNote.textContent = `${data.universe.name} · screen refreshed ${dateTime(data.lastUpdated)}`;

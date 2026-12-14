@@ -16,17 +16,19 @@ The server listens on all network interfaces so a hosting platform such as Rende
 
 ## What each part does
 
-- `server.mjs` — local HTTP server; fetches and validates the index list, coordinates the data requests, caches the latest screen in memory for 15 minutes, serves company news, and returns static website files.
+- `server.mjs` — HTTP server; fetches and validates the index list, requests prices for up to two companies at once, caches the latest screen in memory for 15 minutes, serves company news, and returns static website files.
+- `src/data-fetch.mjs` — Yahoo Finance JSON requests, with one bounded retry for HTTP 429 responses.
 - `src/analysis.mjs` — calculates historical price changes, moving averages, annualized volatility, fundamental changes, debt/equity, point-by-point score breakdowns, rolling-origin short-horizon forecasts, and the separate fundamentals-plus-price-weakness research watchlist.
 - `public/index.html` — accessible page structure, navigation, market summary, company tables, and company-detail dialog.
 - `public/styles.css` — responsive visual design for desktop and smaller screens.
 - `public/app.js` — browser behavior: data loading, horizon and watchlist selection, search, sector filters, exact score explanations, forecast validation display, user-assumption long-term scenarios, company details, news links, and local watchlist.
 - `test/analysis.test.mjs` — focused tests for score calculations, forecast model selection and validation, insufficient-history behavior, the fundamentals-plus-price-weakness watchlist, and ranking.
+- `test/data-fetch.test.mjs` — tests for rate-limit retries and provider error handling.
 
 ## Data sources and important limitations
 
 - **Universe:** the official Nifty Indices CSV `https://niftyindices.com/IndexConstituent/ind_niftylargemidcap250list.csv`. This index is the app's documented definition of “NSE top 250”: the NIFTY LargeMidcap 250 constituents. The constituents are refreshed from the index file at most once per 24 hours while the server is running.
-- **Prices:** Yahoo Finance's public chart endpoint, for NSE-listed symbols (`.NS`), with daily candles. This is not an exchange-authorized real-time feed. Prices may be delayed, stale, unavailable, adjusted, or rate-limited; confirm quotes with your broker or official exchange before acting.
+- **Prices:** Yahoo Finance's public chart endpoint, for NSE-listed symbols (`.NS`), with daily candles. This is not an exchange-authorized real-time feed. Prices may be delayed, stale, unavailable, adjusted, or rate-limited. Requests are limited to two companies at once, and HTTP 429 responses are retried once while respecting short `Retry-After` values. A hosted provider may still rate-limit or block the service; confirm quotes with your broker or official exchange before acting.
 - **Listing scope:** the selected index constituents are quoted using their NSE listings. BSE quotes are not fetched separately in this version.
 - **Fundamentals:** Yahoo Finance's public fundamentals-timeseries endpoint, using annual operating income, net income, total debt, shareholders' equity, operating cash flow, and free cash flow when reported. This is a partial snapshot, not a full set of audited statements. Missing metrics are displayed as unavailable rather than inferred.
 - **News:** Google News RSS search results for a company name and NSE; headlines link to the original publisher. Coverage, freshness, relevance, and sentiment are not guaranteed. Headlines do not affect the scores.
